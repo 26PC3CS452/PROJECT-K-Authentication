@@ -1,0 +1,1116 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT K — Unified Institutional Authentication</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0B0D12',
+        'on-background': '#F4F4F5',
+        'surface': '#111318',
+        'on-surface': '#F4F4F5',
+        'surface-secondary': '#1B1E25',
+        'on-surface-secondary': '#F4F4F5',
+        'surface-elevated': '#242832',
+        'on-surface-elevated': '#F4F4F5',
+        'primary': '#FF9B3D',
+        'on-primary': '#0B0D12',
+        'amber': '#FFC36B',
+        'on-amber': '#0B0D12',
+        'text-main': '#F4F4F5',
+        'text-muted': '#A1A1AA',
+        'outline': '#353943',
+        'error': '#F87171',
+        'on-error': '#0B0D12',
+        'success': '#34D399',
+        'on-success': '#0B0D12',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '1.5px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '1.8px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'panel-switch': '260ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'panel-switch': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Lato:wght@400;500;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    /* Architectural grid backdrop */
+    .architectural-grid {
+      background-image:
+        linear-gradient(to right, rgba(53, 57, 67, 0.24) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(53, 57, 67, 0.24) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 85% 80% at 45% 45%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 45% 45%, #000 35%, transparent 100%);
+    }
+
+    /* Soft radial vignette on the obsidian monolith so edges melt into #0B0D12 */
+    .monolith-mask {
+      mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 52%, transparent 98%);
+      -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 52%, transparent 98%);
+    }
+
+    /* Translucent dark glassmorphism panel */
+    .glass-auth-panel {
+      background: linear-gradient(
+        155deg,
+        rgba(27, 30, 37, 0.78) 0%,
+        rgba(17, 19, 24, 0.84) 55%,
+        rgba(11, 13, 18, 0.90) 100%
+      );
+      backdrop-filter: blur(28px) saturate(130%);
+      -webkit-backdrop-filter: blur(28px) saturate(130%);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 195, 107, 0.22),
+        inset 1px 0 0 rgba(255, 155, 61, 0.08);
+    }
+
+    /* Subtle internal glass sheen */
+    .glass-specular {
+      background: linear-gradient(
+        125deg,
+        rgba(255, 195, 107, 0.09) 0%,
+        rgba(255, 155, 61, 0.02) 32%,
+        transparent 62%
+      );
+    }
+
+    /* Smooth form cross-fade */
+    .auth-panel-transition {
+      transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-background text-text-main font-body antialiased selection:bg-primary/30 selection:text-text-main overflow-x-hidden">
+
+  <div class="relative min-h-[1024px] w-full grid grid-cols-1 lg:grid-cols-[1fr_480px] xl:grid-cols-[1fr_512px] bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- LEFT SIDE: BRAND EXPERIENCE & 3D FIRE GEMSTONE STAGE -->
+    <section id="hero-stage" class="relative flex flex-col justify-between px-gutter-lg py-gutter-lg md:px-section md:py-gutter-xl overflow-hidden min-h-[680px] lg:min-h-[1024px]" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <!-- Architectural Grid Backdrop -->
+      <div class="pointer-events-none absolute inset-0 architectural-grid" aria-hidden="true"></div>
+
+      <!-- Dynamic Cinematic Amber Ambient Glow (synchronized with gemstone energy) -->
+      <div id="gemstone-ambient-glow" class="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] md:w-[700px] md:h-[700px] rounded-full bg-primary/20 blur-[130px] transition-opacity duration-300" aria-hidden="true"></div>
+
+      <!-- Subtle Atmospheric Depth Haze -->
+      <div id="gemstone-core-flare" class="pointer-events-none absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] rounded-full bg-amber/15 blur-[80px] transition-transform duration-300" aria-hidden="true"></div>
+
+      <!-- Interactive 3D Stage: Volumetric 360° WebGL Gemstone -->
+      <div id="gemstone-stage" class="pointer-events-auto cursor-grab active:cursor-grabbing relative lg:absolute lg:inset-x-0 lg:top-[34%] lg:bottom-2 order-2 lg:order-none w-full h-[380px] sm:h-[440px] md:h-[480px] lg:h-[64%] flex items-center justify-center z-0 touch-none" aria-label="Interactive 3D PROJECT K Gemstone — drag to rotate 360 degrees">
+        <canvas id="gemstone-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Top Brand Header & Core Status -->
+      <header class="relative z-10 order-1 lg:order-none flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded-md bg-gradient-to-br from-amber to-primary flex items-center justify-center shadow-[0_0_24px_rgba(255,155,61,0.35)]">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary">K</span>
+          </div>
+          <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-gutter-sm">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-text-main">PROJECT K</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted px-2 py-0.5 rounded-sm bg-surface-secondary/80 border border-outline">OS 4.0</span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted">INSTITUTIONAL INTELLIGENCE</span>
+          </div>
+        </div>
+
+        <div class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-surface/60 border border-outline/70 backdrop-blur-md">
+          <span id="core-status-dot" class="w-2 h-2 rounded-full bg-primary shadow-[0_0_10px_#FF9B3D] transition-transform duration-200" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted uppercase">CAMPUS CORE ONLINE</span>
+        </div>
+      </header>
+
+      <!-- Editorial Headline & Tagline (Protected with subtle backdrop readability) -->
+      <div class="relative z-10 order-1 lg:order-none mt-gutter-lg lg:mt-gutter-xl max-w-2xl">
+        <div class="flex items-center gap-gutter-md mb-gutter-md">
+          <span class="w-7 h-px bg-primary/80" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-amber uppercase">UNIFIED ACADEMIC ARCHITECTURE</span>
+        </div>
+
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-xl" class="font-display text-display-xl-mobile md:text-display-xl text-text-main text-balance drop-shadow-[0_4px_24px_rgba(11,13,18,0.85)]">
+          One Campus.<br>
+          <em class="italic text-amber">Endless Possibilities.</em>
+        </h1>
+
+        <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-md md:text-body-lg text-text-muted text-pretty mt-gutter-md max-w-xl drop-shadow-[0_2px_16px_rgba(11,13,18,0.9)]">
+          A unified academic operating system built for modern institutions—connecting language mastery, faculty workflows, and institutional intelligence in one seamless environment.
+        </p>
+      </div>
+
+      <!-- Bottom Architectural Caption -->
+      <div class="relative z-10 order-3 lg:order-none w-full flex items-center justify-end mt-auto pt-gutter-sm">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted uppercase">FIG 01. / ARCHITECTURAL CORE</span>
+      </div>
+    </section>
+
+    <!-- RIGHT SIDE: TRANSLUCENT GLASS AUTHENTICATION PANEL -->
+    <aside class="relative flex items-center justify-center p-gutter-md md:p-gutter-xl lg:p-gutter-lg border-t lg:border-t-0 lg:border-l border-outline/60 bg-surface/30">
+      <!-- Soft Orange Ambient Glow Behind Glass Panel -->
+      <div class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] rounded-full bg-primary/20 blur-[120px]" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute bottom-16 right-8 w-[240px] h-[240px] rounded-full bg-amber/10 blur-[90px]" aria-hidden="true"></div>
+
+      <!-- Glassmorphic Authentication Card -->
+      <main class="relative z-10 w-full max-w-[440px] rounded-xl glass-auth-panel border border-outline/90 overflow-hidden">
+        <!-- Subtle top specular reflection -->
+        <div class="pointer-events-none absolute inset-0 glass-specular" aria-hidden="true"></div>
+        <!-- Delicate amber top edge accent -->
+        <div class="pointer-events-none absolute top-0 left-6 right-6 h-px bg-gradient-to-r from-transparent via-amber/50 to-transparent" aria-hidden="true"></div>
+
+        <div class="relative p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Panel Top Bar: Segmented Toggle + Unified ID Pill -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <!-- COMPONENT: tabs-horizontal -->
+            <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+              <div role="tablist" aria-label="Authentication mode" class="inline-flex items-center p-1 rounded-DEFAULT bg-surface-secondary/75 border border-outline backdrop-blur-md">
+                <button role="tab" id="tab-login" type="button" aria-selected="true" aria-controls="panel-login" tabindex="0" class="px-gutter-md py-1.5 rounded-sm bg-surface-elevated text-text-main shadow-sm transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-md">Login</span>
+                </button>
+                <button role="tab" id="tab-signup" type="button" aria-selected="false" aria-controls="panel-signup" tabindex="-1" class="px-gutter-md py-1.5 rounded-sm text-text-muted hover:text-text-main transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-md">Sign Up</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-secondary/60 border border-outline/80">
+              <span class="material-symbols-outlined text-[14px] text-amber" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-muted uppercase">UNIFIED ID</span>
+            </div>
+          </div>
+
+          <!-- LOGIN PANEL -->
+          <div role="tabpanel" id="panel-login" aria-labelledby="tab-login" class="auth-panel-transition flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-text-main">
+                Sign In
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">
+                Access your campus workspace.
+              </p>
+            </div>
+
+            <form id="login-form" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+              <!-- Email Input -->
+              <!-- COMPONENT: input-field-email -->
+              <label data-component-id="input-field-email" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-md" class="text-text-main font-label">Institutional Email</span>
+                <input type="email" inputmode="email" autocomplete="email" required placeholder="name@institution.edu" class="w-full px-gutter-md py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+              </label>
+
+              <!-- Password Input with Visibility Toggle -->
+              <!-- COMPONENT: input-field-password -->
+              <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-sm">
+                <label for="login-password" data-design-text-token="label-md" class="text-text-main font-label">Password</label>
+                <div class="relative flex items-center">
+                  <input id="login-password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full pl-gutter-md pr-11 py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+                  <button type="button" data-toggle-password="login-password" aria-label="Toggle password visibility" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-text-muted hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Remember Me & Forgot Password -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <!-- COMPONENT: checkbox-standard -->
+                <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+                  <input type="checkbox" name="remember" value="true" class="w-4 h-4 rounded-sm bg-surface-secondary/60 border-outline text-primary focus:ring-primary/50 focus:ring-offset-0 cursor-pointer">
+                  <span data-design-text-token="label-md" class="text-text-muted hover:text-text-main transition-colors duration-state-change">Remember Me</span>
+                </label>
+
+                <a href="#forgot-password" onclick="event.preventDefault();" class="text-primary hover:text-amber focus-visible:outline-none focus-visible:underline transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-md">Forgot Password?</span>
+                </a>
+              </div>
+
+              <!-- Primary Sign In CTA -->
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-gutter-sm w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-gradient-to-r from-primary to-amber text-on-primary font-label shadow-[0_8px_28px_rgba(255,155,61,0.28)] hover:shadow-[0_12px_34px_rgba(255,155,61,0.42)] hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 transition-[transform,filter,box-shadow] duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-lg">Sign In</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <!-- Create Account Alternative -->
+            <div class="flex flex-wrap items-center justify-center gap-gutter-xs pt-gutter-xs">
+              <span data-design-text-token="body-md" class="text-body-md text-text-muted">Don’t have an institutional ID?</span>
+              <button type="button" data-switch-mode="signup" class="text-primary hover:text-amber focus-visible:outline-none focus-visible:underline transition-colors duration-state-change ease-state-change cursor-pointer whitespace-nowrap">
+                <span data-design-text-token="label-md">Create Account</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SIGN-UP PANEL -->
+          <div role="tabpanel" id="panel-signup" aria-labelledby="tab-signup" hidden class="auth-panel-transition flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg text-text-main">
+                Create Account
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">
+                Activate your unified campus workspace.
+              </p>
+            </div>
+
+            <form id="signup-form" class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault();">
+              <!-- Full Name -->
+              <!-- COMPONENT: input-field-text -->
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-md" class="text-text-main font-label">Full Name</span>
+                <input type="text" autocomplete="name" required placeholder="Dr. Aarav Sharma" class="w-full px-gutter-md py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+              </label>
+
+              <!-- Institutional Email -->
+              <!-- COMPONENT: input-field-email -->
+              <label data-component-id="input-field-email" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-md" class="text-text-main font-label">Institutional Email</span>
+                <input type="email" inputmode="email" autocomplete="email" required placeholder="name@institution.edu" class="w-full px-gutter-md py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+              </label>
+
+              <!-- Password -->
+              <!-- COMPONENT: input-field-password -->
+              <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-sm">
+                <label for="signup-password" data-design-text-token="label-md" class="text-text-main font-label">Password</label>
+                <div class="relative flex items-center">
+                  <input id="signup-password" type="password" autocomplete="new-password" required placeholder="Create a strong password" class="w-full pl-gutter-md pr-11 py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+                  <button type="button" data-toggle-password="signup-password" aria-label="Toggle password visibility" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-text-muted hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Confirm Password -->
+              <!-- COMPONENT: input-field-password -->
+              <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-gutter-sm">
+                <label for="signup-confirm-password" data-design-text-token="label-md" class="text-text-main font-label">Confirm Password</label>
+                <div class="relative flex items-center">
+                  <input id="signup-confirm-password" type="password" autocomplete="new-password" required placeholder="Re-enter your password" class="w-full pl-gutter-md pr-11 py-3 rounded-md bg-surface-secondary/50 border border-outline text-text-main placeholder:text-text-muted/60 text-body-md focus:bg-surface-secondary/75 focus:border-primary focus:ring-1 focus:ring-primary/50 focus:outline-none transition-colors duration-state-change ease-state-change">
+                  <button type="button" data-toggle-password="signup-confirm-password" aria-label="Toggle password visibility" class="absolute right-2 inline-flex items-center justify-center w-8 h-8 rounded-sm text-text-muted hover:text-text-main focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 transition-colors duration-state-change ease-state-change cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Primary Create Account CTA -->
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-gutter-sm w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded-md bg-gradient-to-r from-primary to-amber text-on-primary font-label shadow-[0_8px_28px_rgba(255,155,61,0.28)] hover:shadow-[0_12px_34px_rgba(255,155,61,0.42)] hover:brightness-105 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 transition-[transform,filter,box-shadow] duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-lg">Create Account</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+
+            <!-- Return to Login Link -->
+            <div class="flex items-center justify-center gap-gutter-xs pt-gutter-xs">
+              <span data-design-text-token="body-md" class="text-body-md text-text-muted">Already have an institutional ID?</span>
+              <button type="button" data-switch-mode="login" class="text-primary hover:text-amber focus-visible:outline-none focus-visible:underline transition-colors duration-state-change ease-state-change cursor-pointer">
+                <span data-design-text-token="label-md">Sign In</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Encrypted Session Footer -->
+          <footer class="pt-gutter-md border-t border-outline/60 flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[16px] text-text-muted/80" aria-hidden="true">lock</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-text-muted/80">
+              SSO &amp; Role-Verified Institutional Access • Encrypted Session
+            </span>
+          </footer>
+
+        </div>
+      </main>
+    </aside>
+  </div>
+
+  <script>
+    (function () {
+      /* =====================================================================
+         1. SHARED GEMSTONE INTERACTION CONTROLLER
+         ===================================================================== */
+      var energyState = {
+        current: 0.0,
+        target: 0.0,
+        pulseWave: 0.0,
+        lastTypeAt: 0
+      };
+
+      var ambientGlowEl = document.getElementById('gemstone-ambient-glow');
+      var coreFlareEl = document.getElementById('gemstone-core-flare');
+      var statusDotEl = document.getElementById('core-status-dot');
+
+      function triggerEnergyPulse(kind) {
+        var now = performance.now();
+        var level = 0.5;
+        if (kind === 'typing') {
+          if (now - energyState.lastTypeAt < 90) return;
+          energyState.lastTypeAt = now;
+          level = 0.44;
+        } else if (kind === 'focus') {
+          level = 0.56;
+        } else if (kind === 'toggle') {
+          level = 0.70;
+        } else if (kind === 'switch') {
+          level = 0.86;
+          energyState.pulseWave = 1.0;
+        } else if (kind === 'submit') {
+          level = 1.0;
+          energyState.pulseWave = 1.0;
+        }
+        energyState.target = Math.max(energyState.target, level);
+      }
+
+      window.ProjectKGemstone = {
+        pulse: triggerEnergyPulse
+      };
+
+      /* =====================================================================
+         2. AUTHENTICATION UI & SYNCHRONIZED EVENT BINDINGS
+         ===================================================================== */
+      var tabLogin = document.getElementById('tab-login');
+      var tabSignup = document.getElementById('tab-signup');
+      var panelLogin = document.getElementById('panel-login');
+      var panelSignup = document.getElementById('panel-signup');
+
+      function setMode(mode) {
+        var isLogin = mode === 'login';
+
+        tabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+        tabLogin.setAttribute('tabindex', isLogin ? '0' : '-1');
+        tabLogin.className = isLogin
+          ? 'px-gutter-md py-1.5 rounded-sm bg-surface-elevated text-text-main shadow-sm transition-colors duration-state-change ease-state-change cursor-pointer'
+          : 'px-gutter-md py-1.5 rounded-sm text-text-muted hover:text-text-main transition-colors duration-state-change ease-state-change cursor-pointer';
+
+        tabSignup.setAttribute('aria-selected', isLogin ? 'false' : 'true');
+        tabSignup.setAttribute('tabindex', isLogin ? '-1' : '0');
+        tabSignup.className = !isLogin
+          ? 'px-gutter-md py-1.5 rounded-sm bg-surface-elevated text-text-main shadow-sm transition-colors duration-state-change ease-state-change cursor-pointer'
+          : 'px-gutter-md py-1.5 rounded-sm text-text-muted hover:text-text-main transition-colors duration-state-change ease-state-change cursor-pointer';
+
+        if (isLogin) {
+          panelSignup.hidden = true;
+          panelLogin.hidden = false;
+        } else {
+          panelLogin.hidden = true;
+          panelSignup.hidden = false;
+        }
+        triggerEnergyPulse('switch');
+      }
+
+      tabLogin.addEventListener('click', function () { setMode('login'); });
+      tabSignup.addEventListener('click', function () { setMode('signup'); });
+
+      document.querySelectorAll('[data-switch-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setMode(btn.getAttribute('data-switch-mode'));
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-toggle-password');
+          var input = document.getElementById(targetId);
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (!input || !icon) return;
+          var isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+          triggerEnergyPulse('toggle');
+        });
+      });
+
+      // Bind all authentication inputs, checkboxes, links, and submit buttons
+      document.querySelectorAll('#login-form input, #signup-form input').forEach(function (el) {
+        if (el.type === 'checkbox') {
+          el.addEventListener('change', function () { triggerEnergyPulse('toggle'); });
+        } else {
+          el.addEventListener('focus', function () { triggerEnergyPulse('focus'); });
+          el.addEventListener('click', function () { triggerEnergyPulse('focus'); });
+          el.addEventListener('input', function () { triggerEnergyPulse('typing'); });
+        }
+      });
+
+      document.querySelectorAll('a[href="#forgot-password"]').forEach(function (link) {
+        link.addEventListener('click', function () { triggerEnergyPulse('toggle'); });
+      });
+
+      document.querySelectorAll('button[type="submit"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { triggerEnergyPulse('submit'); });
+      });
+
+      /* =====================================================================
+         3. THREE.JS 3D FIRE GEMSTONE ENGINE
+         ===================================================================== */
+      var stageEl = document.getElementById('hero-stage');
+      var canvasWrap = document.getElementById('gemstone-stage');
+      var canvasEl = document.getElementById('gemstone-canvas');
+
+      if (!canvasEl || !canvasWrap || typeof window.THREE === 'undefined') return;
+
+      var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var isSmallViewport = window.innerWidth < 768;
+
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: canvasEl,
+          alpha: true,
+          antialias: !isSmallViewport,
+          powerPreference: 'high-performance'
+        });
+      } catch (e) {
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSmallViewport ? 1.5 : 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(0, 0.04, 8.3);
+
+      function handleResize() {
+        var w = canvasWrap.clientWidth || 600;
+        var h = canvasWrap.clientHeight || 500;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.position.z = w < 520 ? 9.1 : 8.3;
+        camera.updateProjectionMatrix();
+      }
+      handleResize();
+      window.addEventListener('resize', handleResize);
+
+      // 3-Point Studio Lighting (Crisp white-gold speculars on dark smoky-garnet crystal + warm amber backlight)
+      var ambientLight = new THREE.AmbientLight(0x1a0603, 1.2);
+      scene.add(ambientLight);
+
+      var corePointLight = new THREE.PointLight(0xff6b1a, 2.4, 14, 1.5);
+      corePointLight.position.set(0.2, -0.2, -0.8);
+      scene.add(corePointLight);
+
+      var rimLightTopRight = new THREE.DirectionalLight(0xffd9a0, 3.6);
+      rimLightTopRight.position.set(4.2, 5.2, 3.6);
+      scene.add(rimLightTopRight);
+
+      var rimLightLeft = new THREE.DirectionalLight(0xffffff, 2.4);
+      rimLightLeft.position.set(-4.8, 3.8, 3.2);
+      scene.add(rimLightLeft);
+
+      var rimLightBack = new THREE.DirectionalLight(0xff6a14, 2.6);
+      rimLightBack.position.set(0.5, 1.8, -5.0);
+      scene.add(rimLightBack);
+
+      var underWarmLight = new THREE.PointLight(0xff5514, 3.0, 12);
+      underWarmLight.position.set(0.6, -2.6, 1.6);
+      scene.add(underWarmLight);
+
+      // Root group (floats gently & holds plinth + 360-rotatable crystal gem)
+      var rootGroup = new THREE.Group();
+      rootGroup.position.y = 0.08;
+      scene.add(rootGroup);
+
+      // 3A. Dark Reflective Architectural Plinth (beneath the floating crystal gem)
+      var plinthGroup = new THREE.Group();
+      plinthGroup.position.set(0, -2.42, 0);
+      rootGroup.add(plinthGroup);
+
+      var plinthBaseGeo = new THREE.BoxGeometry(2.6, 0.14, 2.6);
+      var plinthBaseMat = new THREE.MeshStandardMaterial({
+        color: 0x0b0d12,
+        metalness: 0.9,
+        roughness: 0.16
+      });
+      var plinthBase = new THREE.Mesh(plinthBaseGeo, plinthBaseMat);
+      plinthGroup.add(plinthBase);
+
+      var plinthRingGeo = new THREE.RingGeometry(0.68, 0.78, 64);
+      plinthRingGeo.rotateX(-Math.PI / 2);
+      var plinthRingMat = new THREE.MeshBasicMaterial({
+        color: 0xff9b3d,
+        transparent: true,
+        opacity: 0.74,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending
+      });
+      var plinthRing = new THREE.Mesh(plinthRingGeo, plinthRingMat);
+      plinthRing.position.y = 0.075;
+      plinthGroup.add(plinthRing);
+
+      // 3B. Main 360-Degree Rotatable Crystal Gem Group (matches uploads/image-7ecfe0.png)
+      var monolithGroup = new THREE.Group();
+      rootGroup.add(monolithGroup);
+
+      // Build watertight, flat-shaded elongated crystal polyhedron matching the reference silhouette
+      function buildCrystalGeometry(scaleXYZ) {
+        var sx = scaleXYZ.x || 1;
+        var sy = scaleXYZ.y || 1;
+        var sz = scaleXYZ.z || 1;
+
+        // 10-point organic faceted crystal girdle silhouette (clockwise)
+        var girdle2D = [
+          [0.14, 2.02, 0.02],   // Top peak
+          [0.68, 1.56, -0.03],  // Upper-right shoulder
+          [1.05, 0.68, 0.04],   // Mid-upper-right
+          [1.12, -0.36, -0.02], // Lower-right hip
+          [0.74, -1.40, 0.03],  // Lower-right taper
+          [-0.04, -1.98, 0.0],  // Bottom point
+          [-0.72, -1.48, -0.03],// Lower-left taper
+          [-1.06, -0.56, 0.04], // Mid-lower-left
+          [-1.12, 0.16, -0.02], // Mid-left widest
+          [-0.76, 1.16, 0.03]   // Upper-left shoulder
+        ];
+
+        var n = girdle2D.length;
+        // Keep front & back table centers coplanar (same Z as table ring) for a true flat crystal table
+        var frontCenter = [-0.03 * sx, 0.0 * sy, 0.54 * sz];
+        var backCenter = [0.03 * sx, 0.0 * sy, -0.54 * sz];
+
+        var frontRing = [];
+        var girdleRing = [];
+        var backRing = [];
+
+        for (var i = 0; i < n; i++) {
+          var gx = girdle2D[i][0] * sx;
+          var gy = girdle2D[i][1] * sy;
+          var gz = girdle2D[i][2] * sz;
+          girdleRing.push([gx, gy, gz]);
+
+          // Front table ring (scaled inward for crisp crown bevels)
+          frontRing.push([
+            (gx * 0.56 - 0.03 * sx),
+            (gy * 0.56 - 0.02 * sy),
+            0.54 * sz
+          ]);
+
+          // Back table ring
+          backRing.push([
+            (gx * 0.54 + 0.03 * sx),
+            (gy * 0.54 + 0.02 * sy),
+            -0.54 * sz
+          ]);
+        }
+
+        var positions = [];
+        function pushTri(a, b, c) {
+          positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+        }
+
+        for (var j = 0; j < n; j++) {
+          var next = (j + 1) % n;
+
+          // Front table fan (coplanar flat table)
+          pushTri(frontCenter, frontRing[next], frontRing[j]);
+
+          // Front bevel quads (2 triangles)
+          pushTri(frontRing[j], frontRing[next], girdleRing[next]);
+          pushTri(frontRing[j], girdleRing[next], girdleRing[j]);
+
+          // Back bevel quads (2 triangles)
+          pushTri(girdleRing[j], girdleRing[next], backRing[next]);
+          pushTri(girdleRing[j], backRing[next], backRing[j]);
+
+          // Back table fan (coplanar flat table facing -Z)
+          pushTri(backCenter, backRing[j], backRing[next]);
+        }
+
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      var crystalGeo = buildCrystalGeometry({ x: 0.96, y: 0.96, z: 1.0 });
+
+      // Glossy Translucent Dark Garnet-Amber Crystal Outer Shell (no wireframe lines)
+      var obsidianMat = new THREE.MeshStandardMaterial({
+        color: 0x2a0702,
+        emissive: 0x120301,
+        emissiveIntensity: 0.18,
+        metalness: 0.62,
+        roughness: 0.05,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.78,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      var hexFrame = new THREE.Mesh(crystalGeo, obsidianMat);
+      hexFrame.renderOrder = 2;
+      monolithGroup.add(hexFrame);
+
+      // Subtle dark-polished facet rim (zero bright wireframe)
+      var frameEdgesGeo = new THREE.EdgesGeometry(crystalGeo, 18);
+      var frameEdgesMat = new THREE.LineBasicMaterial({
+        color: 0xffd29e,
+        transparent: true,
+        opacity: 0.12,
+        blending: THREE.AdditiveBlending
+      });
+      var hexFrameEdges = new THREE.LineSegments(frameEdgesGeo, frameEdgesMat);
+      hexFrameEdges.renderOrder = 3;
+      monolithGroup.add(hexFrameEdges);
+
+      // 3C. Nested Internal Crystal Refraction Layer (solid dark-amber facets, no wireframe)
+      var cageGeo = buildCrystalGeometry({ x: 0.68, y: 0.72, z: 0.58 });
+      var cageMat = new THREE.MeshStandardMaterial({
+        color: 0x1e0401,
+        emissive: 0x5c1402,
+        emissiveIntensity: 0.25,
+        metalness: 0.5,
+        roughness: 0.08,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false
+      });
+      var crystalCage = new THREE.Mesh(cageGeo, cageMat);
+      crystalCage.rotation.z = 0.06;
+      crystalCage.renderOrder = 1;
+      monolithGroup.add(crystalCage);
+
+      var cageEdgesGeo = new THREE.EdgesGeometry(cageGeo, 35);
+      var cageEdgesMat = new THREE.LineBasicMaterial({
+        color: 0xff8c24,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending
+      });
+      var crystalCageEdges = new THREE.LineSegments(cageEdgesGeo, cageEdgesMat);
+      monolithGroup.add(crystalCageEdges);
+
+      // 3D. Inner Molten Amber-Crimson Crystal Vein Core (organic internal crystal fracture glow)
+      var coreGeo = buildCrystalGeometry({ x: 0.86, y: 0.88, z: 0.78 });
+      var coreUniforms = {
+        uTime: { value: 0 },
+        uEnergy: { value: 0 }
+      };
+
+      var coreMat = new THREE.ShaderMaterial({
+        uniforms: coreUniforms,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        vertexShader: [
+          'varying vec3 vNormal;',
+          'varying vec3 vPos;',
+          'uniform float uTime;',
+          'uniform float uEnergy;',
+          'void main() {',
+          '  vNormal = normalize(normalMatrix * normal);',
+          '  vPos = position;',
+          '  float pulse = 1.0 + 0.012 * sin(uTime * 2.2 + position.y * 3.0) + uEnergy * 0.03;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position * pulse, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec3 vNormal;',
+          'varying vec3 vPos;',
+          'uniform float uTime;',
+          'uniform float uEnergy;',
+          'float hash(vec3 p) {',
+          '  p = fract(p * 0.3183099 + 0.1);',
+          '  p *= 17.0;',
+          '  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));',
+          '}',
+          'float noise(vec3 x) {',
+          '  vec3 i = floor(x); vec3 f = fract(x);',
+          '  f = f * f * (3.0 - 2.0 * f);',
+          '  return mix(',
+          '    mix(mix(hash(i + vec3(0,0,0)), hash(i + vec3(1,0,0)), f.x),',
+          '        mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),',
+          '    mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x),',
+          '        mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),',
+          '    f.z);',
+          '}',
+          'void main() {',
+          '  float n1 = noise(vPos * 2.1 + vec3(0.3, -uTime * 0.18, 0.2));',
+          '  float n2 = noise(vPos * 4.8 + vec3(-0.4, uTime * 0.12, 0.5));',
+          '  float n3 = noise(vPos * 9.5 + vec3(0.1, 0.2, -uTime * 0.1));',
+          '  float vein = 1.0 - abs(n1 * 2.0 - 1.0);',
+          '  vein = pow(clamp(vein, 0.0, 1.0), 5.0);',
+          '  float fineVein = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 6.0);',
+          '  float depthPocket = smoothstep(0.45, 0.90, n2 * 0.6 + n3 * 0.4);',
+          '  float fresnel = pow(1.0 - abs(vNormal.z), 2.4);',
+          '  vec3 deepGarnet = vec3(0.24, 0.02, 0.005);',
+          '  vec3 moltenOrange = vec3(0.92, 0.28, 0.02);',
+          '  vec3 brightAmber = vec3(1.0, 0.74, 0.26);',
+          '  float glowMask = vein * 0.95 + fineVein * 0.65 + depthPocket * 0.45;',
+          '  vec3 col = mix(deepGarnet, moltenOrange, clamp(glowMask, 0.0, 1.0));',
+          '  col = mix(col, brightAmber, smoothstep(0.36, 0.88, vein + uEnergy * 0.48));',
+          '  float alpha = (0.16 + vein * 0.86 + fineVein * 0.48 + fresnel * 0.14) * (0.95 + uEnergy * 0.85);',
+          '  gl_FragColor = vec4(col * (1.45 + uEnergy * 1.15), clamp(alpha, 0.0, 0.96));',
+          '}'
+        ].join('\n')
+      });
+      var innerCore = new THREE.Mesh(coreGeo, coreMat);
+      innerCore.renderOrder = 1;
+      monolithGroup.add(innerCore);
+
+      // 3E. 3D Volumetric Light Bloom Halo (clean luminous glow on button interactions, no fire)
+      var flameGeo = new THREE.OctahedronGeometry(2.15, 3);
+      flameGeo.scale(0.82, 1.18, 0.75);
+      var flameUniforms = {
+        uTime: { value: 0 },
+        uEnergy: { value: 0 }
+      };
+      var flameMat = new THREE.ShaderMaterial({
+        uniforms: flameUniforms,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        depthWrite: false,
+        vertexShader: [
+          'varying vec3 vNormal;',
+          'varying vec3 vPos;',
+          'uniform float uTime;',
+          'uniform float uEnergy;',
+          'void main() {',
+          '  vNormal = normalize(normalMatrix * normal);',
+          '  vPos = position;',
+          '  float breathe = sin(uTime * 1.6) * 0.025 + uEnergy * 0.22;',
+          '  vec3 displaced = position + normal * breathe;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec3 vNormal;',
+          'varying vec3 vPos;',
+          'uniform float uTime;',
+          'uniform float uEnergy;',
+          'void main() {',
+          '  float radialGlow = pow(abs(vNormal.z), 2.4);',
+          '  float shimmer = 0.92 + 0.08 * sin(uTime * 2.2 + vPos.y * 2.0);',
+          '  vec3 deepAmber = vec3(1.0, 0.38, 0.08);',
+          '  vec3 warmGold = vec3(1.0, 0.76, 0.36);',
+          '  vec3 col = mix(deepAmber, warmGold, 0.35 + uEnergy * 0.55);',
+          '  float intensity = radialGlow * shimmer * (0.20 + uEnergy * 1.15);',
+          '  gl_FragColor = vec4(col, clamp(intensity, 0.0, 0.92));',
+          '}'
+        ].join('\n')
+      });
+      var flameShell = new THREE.Mesh(flameGeo, flameMat);
+      monolithGroup.add(flameShell);
+
+      // 3F. Subtle Tilted Orbital Light Rings (accenting the crystal without cluttering)
+      var orbitalRings = [];
+      var ringConfigs = [
+        { r: 1.98, tube: 0.010, color: 0xffc36b, opacity: 0.34, rx: 1.18, ry: 0.32, rz: 0.15, speed: 0.20 },
+        { r: 2.22, tube: 0.008, color: 0xff7a1f, opacity: 0.24, rx: -0.95, ry: 0.62, rz: 0.45, speed: -0.15 }
+      ];
+      ringConfigs.forEach(function (cfg) {
+        var rGeo = new THREE.TorusGeometry(cfg.r, cfg.tube, 12, 96);
+        var rMat = new THREE.MeshBasicMaterial({
+          color: cfg.color,
+          transparent: true,
+          opacity: cfg.opacity,
+          blending: THREE.AdditiveBlending
+        });
+        var rMesh = new THREE.Mesh(rGeo, rMat);
+        rMesh.rotation.set(cfg.rx, cfg.ry, cfg.rz);
+        monolithGroup.add(rMesh);
+        orbitalRings.push({ mesh: rMesh, mat: rMat, baseOpacity: cfg.opacity, speed: cfg.speed });
+      });
+
+      // 3G. Subtle Floating Light Dust Motes (THREE.Points)
+      var particleCount = isSmallViewport ? 70 : 120;
+      var pPositions = new Float32Array(particleCount * 3);
+      var pSeeds = new Float32Array(particleCount * 3);
+      for (var i = 0; i < particleCount; i++) {
+        var angle = Math.random() * Math.PI * 2;
+        var radius = 0.7 + Math.random() * 2.0;
+        pPositions[i * 3] = Math.cos(angle) * radius;
+        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 4.6;
+        pPositions[i * 3 + 2] = Math.sin(angle) * radius;
+
+        pSeeds[i * 3] = 0.25 + Math.random() * 0.65;
+        pSeeds[i * 3 + 1] = Math.random() * Math.PI * 2;
+        pSeeds[i * 3 + 2] = 0.5 + Math.random() * 1.1;
+      }
+
+      var pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      pGeo.setAttribute('aSeed', new THREE.BufferAttribute(pSeeds, 3));
+
+      var pUniforms = {
+        uTime: { value: 0 },
+        uEnergy: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() }
+      };
+
+      var pMat = new THREE.ShaderMaterial({
+        uniforms: pUniforms,
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        vertexShader: [
+          'attribute vec3 aSeed;',
+          'varying float vAlpha;',
+          'uniform float uTime;',
+          'uniform float uEnergy;',
+          'uniform float uPixelRatio;',
+          'void main() {',
+          '  vec3 pos = position;',
+          '  float speed = aSeed.x * (0.32 + uEnergy * 0.75);',
+          '  float yRange = 4.6;',
+          '  pos.y = mod(pos.y + uTime * speed + 2.3, yRange) - 2.3;',
+          '  float swirl = uTime * 0.5 + aSeed.y;',
+          '  pos.x += sin(swirl + pos.y * 1.2) * (0.14 + uEnergy * 0.14);',
+          '  pos.z += cos(swirl + pos.y * 1.1) * (0.14 + uEnergy * 0.14);',
+          '  float heightNorm = (pos.y + 2.3) / yRange;',
+          '  vAlpha = sin(heightNorm * 3.14159265) * (0.45 + uEnergy * 0.60);',
+          '  vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);',
+          '  gl_PointSize = (15.0 * aSeed.z * (1.0 + uEnergy * 0.50) * uPixelRatio) / -mvPosition.z;',
+          '  gl_Position = projectionMatrix * mvPosition;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'varying float vAlpha;',
+          'uniform float uEnergy;',
+          'void main() {',
+          '  float d = length(gl_PointCoord - vec2(0.5));',
+          '  if (d > 0.5) discard;',
+          '  float glow = pow(1.0 - d * 2.0, 2.2);',
+          '  vec3 col = mix(vec3(1.0, 0.52, 0.16), vec3(1.0, 0.84, 0.50), glow + uEnergy * 0.3);',
+          '  gl_FragColor = vec4(col, glow * vAlpha);',
+          '}'
+        ].join('\n')
+      });
+
+      var emberParticles = new THREE.Points(pGeo, pMat);
+      rootGroup.add(emberParticles);
+
+      /* =====================================================================
+         4. 360-DEGREE CLICK-AND-DRAG, CURSOR PARALLAX & INERTIA LOOP
+         ===================================================================== */
+      var rotationState = {
+        yaw: -0.22,
+        pitch: 0.08,
+        velYaw: 0,
+        velPitch: 0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        hoverX: 0,
+        hoverY: 0,
+        targetHoverX: 0,
+        targetHoverY: 0,
+        hoverActive: false
+      };
+
+      if (canvasWrap && !prefersReducedMotion) {
+        canvasWrap.addEventListener('pointerdown', function (e) {
+          rotationState.dragging = true;
+          rotationState.lastX = e.clientX;
+          rotationState.lastY = e.clientY;
+          rotationState.velYaw = 0;
+          rotationState.velPitch = 0;
+          if (canvasWrap.setPointerCapture) {
+            try { canvasWrap.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        });
+
+        window.addEventListener('pointermove', function (e) {
+          if (rotationState.dragging) {
+            var dx = e.clientX - rotationState.lastX;
+            var dy = e.clientY - rotationState.lastY;
+            rotationState.lastX = e.clientX;
+            rotationState.lastY = e.clientY;
+            var sensitivity = 0.0085;
+            rotationState.velYaw = dx * sensitivity;
+            rotationState.velPitch = dy * sensitivity;
+            rotationState.yaw += rotationState.velYaw;
+            rotationState.pitch += rotationState.velPitch;
+          }
+        }, { passive: true });
+
+        window.addEventListener('pointerup', function () {
+          rotationState.dragging = false;
+        }, { passive: true });
+      }
+
+      if (stageEl && !prefersReducedMotion) {
+        stageEl.addEventListener('pointermove', function (e) {
+          if (rotationState.dragging) return;
+          var rect = stageEl.getBoundingClientRect();
+          var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          var ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          rotationState.targetHoverX = Math.max(-1, Math.min(1, nx));
+          rotationState.targetHoverY = Math.max(-1, Math.min(1, ny));
+          rotationState.hoverActive = true;
+        }, { passive: true });
+
+        stageEl.addEventListener('pointerleave', function () {
+          rotationState.targetHoverX = 0;
+          rotationState.targetHoverY = 0;
+          rotationState.hoverActive = false;
+        }, { passive: true });
+      }
+
+      var clock = new THREE.Clock();
+      var rafId = null;
+
+      function animate() {
+        rafId = requestAnimationFrame(animate);
+        var dt = Math.min(clock.getDelta(), 0.05);
+        var elapsed = clock.elapsedTime;
+
+        // Smooth attack & exponential decay for UI energy pulses (1.4s - 2.0s return to idle)
+        energyState.current += (energyState.target - energyState.current) * Math.min(1, dt * 10.0);
+        energyState.target = Math.max(0, energyState.target - dt * 0.62);
+        energyState.pulseWave = Math.max(0, energyState.pulseWave - dt * 1.4);
+
+        var e = energyState.current;
+
+        if (!prefersReducedMotion) {
+          // Spring-like cursor hover parallax
+          var springSpeed = rotationState.hoverActive ? 5.0 : 2.5;
+          rotationState.hoverX += (rotationState.targetHoverX - rotationState.hoverX) * Math.min(1, dt * springSpeed);
+          rotationState.hoverY += (rotationState.targetHoverY - rotationState.hoverY) * Math.min(1, dt * springSpeed);
+
+          // Apply inertia + gentle automatic idle rotation when not dragging
+          if (!rotationState.dragging) {
+            rotationState.yaw += rotationState.velYaw + dt * (0.18 + e * 0.28);
+            rotationState.pitch += rotationState.velPitch;
+            rotationState.velYaw *= Math.pow(0.92, dt * 60);
+            rotationState.velPitch *= Math.pow(0.92, dt * 60);
+          }
+
+          // Combine full 360-degree user rotation with subtle cursor parallax lean
+          monolithGroup.rotation.y = rotationState.yaw + rotationState.hoverX * 0.35;
+          monolithGroup.rotation.x = rotationState.pitch + rotationState.hoverY * 0.25;
+
+          // Gentle vertical float
+          monolithGroup.position.y = Math.sin(elapsed * 0.95) * 0.09;
+
+          // Spin orbital rings
+          orbitalRings.forEach(function (ring) {
+            ring.mesh.rotation.z += dt * ring.speed * (1 + e * 1.2);
+          });
+        }
+
+        // Synchronize shaders & dynamic lighting with energy level
+        coreUniforms.uTime.value = elapsed;
+        coreUniforms.uEnergy.value = e;
+        flameUniforms.uTime.value = elapsed;
+        flameUniforms.uEnergy.value = e;
+        pUniforms.uTime.value = elapsed;
+        pUniforms.uEnergy.value = e;
+
+        corePointLight.intensity = 2.4 + e * 4.5;
+        rimLightTopRight.intensity = 3.6 + e * 2.2;
+        underWarmLight.intensity = 3.0 + e * 3.0;
+        obsidianMat.emissiveIntensity = 0.18 + e * 0.65;
+        frameEdgesMat.opacity = 0.12 + e * 0.25;
+        cageMat.emissiveIntensity = 0.25 + e * 0.75;
+        cageEdgesMat.opacity = 0.0;
+        plinthRingMat.opacity = 0.74 + e * 0.26;
+
+        orbitalRings.forEach(function (ring) {
+          ring.mat.opacity = Math.min(1, ring.baseOpacity + e * 0.4);
+        });
+
+        // Synchronize surrounding DOM ambient glow
+        if (ambientGlowEl) {
+          ambientGlowEl.style.opacity = String(0.65 + e * 0.35);
+        }
+        if (coreFlareEl) {
+          coreFlareEl.style.transform = 'translate(-50%, -50%) scale(' + (1 + e * 0.24).toFixed(3) + ')';
+        }
+        if (statusDotEl) {
+          statusDotEl.style.transform = 'scale(' + (1 + e * 0.45).toFixed(3) + ')';
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      if (prefersReducedMotion) {
+        renderer.render(scene, camera);
+      } else {
+        animate();
+      }
+
+      document.addEventListener('visibilitychange', function () {
+        if (prefersReducedMotion) return;
+        if (document.hidden && rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && rafId === null) {
+          clock.getDelta();
+          animate();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>
