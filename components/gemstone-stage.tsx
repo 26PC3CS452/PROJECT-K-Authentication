@@ -43,19 +43,20 @@ const coreFragmentShader = `
     float n1 = noise(vPos * 2.1 + vec3(0.3, -uTime * 0.18, 0.2));
     float n2 = noise(vPos * 4.8 + vec3(-0.4, uTime * 0.12, 0.5));
     float n3 = noise(vPos * 9.5 + vec3(0.1, 0.2, -uTime * 0.1));
-    float vein = pow(clamp(1.0 - abs(n1 * 2.0 - 1.0), 0.0, 1.0), 8.0);
-    float fineVein = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 9.0);
+    float vein = pow(clamp(1.0 - abs(n1 * 2.0 - 1.0), 0.0, 1.0), 10.0);
+    float fineVein = pow(clamp(1.0 - abs(n2 * 2.0 - 1.0), 0.0, 1.0), 12.0);
     float depthPocket = smoothstep(0.45, 0.90, n2 * 0.6 + n3 * 0.4);
     float fresnel = pow(1.0 - abs(vNormal.z), 2.4);
-    vec3 deepGarnet = vec3(0.24, 0.008, 0.02);
-    vec3 moltenOrange = vec3(0.95, 0.13, 0.01);
-    vec3 brightAmber = vec3(1.0, 0.68, 0.22);
-    float glowMask = vein * 1.2 + fineVein * 0.7 + depthPocket * 0.25;
-    vec3 col = mix(deepGarnet, moltenOrange, clamp(glowMask, 0.0, 1.0));
-    col = mix(col, brightAmber, smoothstep(0.12, 0.65, vein + uEnergy * 0.38));
-    float alpha = (0.08 + vein * 0.9 + fineVein * 0.35 + fresnel * 0.08)
-      * (0.9 + uEnergy);
-    gl_FragColor = vec4(col * (1.3 + uEnergy * 0.9), clamp(alpha, 0.0, 0.92));
+    vec3 deepRuby = vec3(0.26, 0.008, 0.035);
+    vec3 rubyRed = vec3(0.95, 0.025, 0.12);
+    vec3 rubyGlint = vec3(1.0, 0.32, 0.38);
+    float glowMask = vein * 0.45 + fineVein * 0.24 + depthPocket * 0.1;
+    vec3 col = mix(deepRuby, rubyRed, clamp(0.35 + glowMask, 0.0, 1.0));
+    float glint = smoothstep(0.4, 0.86, vein + uEnergy * 0.38) * 0.35;
+    col = mix(col, rubyGlint, glint);
+    float alpha = (0.08 + vein * 0.22 + fineVein * 0.12 + fresnel * 0.14)
+      * (0.8 + uEnergy * 0.5);
+    gl_FragColor = vec4(col * (1.0 + uEnergy * 0.4), clamp(alpha, 0.0, 0.55));
   }
 `;
 
@@ -152,7 +153,7 @@ export default function GemstoneStage() {
     setWebglAvailable(true);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.35;
+    renderer.toneMappingExposure = 1.25;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
@@ -217,16 +218,16 @@ export default function GemstoneStage() {
     root.add(monolith);
     const crystalGeometry = createCrystalGeometry(0.96, 0.96, 1);
     const shellMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x86120b,
-      emissive: 0x5c0805,
-      emissiveIntensity: 0.85,
-      metalness: 0.18,
-      roughness: 0.16,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.08,
+      color: 0xb90929,
+      emissive: 0x33000d,
+      emissiveIntensity: 0.45,
+      metalness: 0.08,
+      roughness: 0.12,
+      clearcoat: 1,
+      clearcoatRoughness: 0.06,
       flatShading: true,
       transparent: true,
-      opacity: 0.64,
+      opacity: 0.72,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -234,9 +235,9 @@ export default function GemstoneStage() {
     shell.renderOrder = 2;
     monolith.add(shell);
     const edgeMaterial = new THREE.LineBasicMaterial({
-      color: 0xffd29e,
+      color: 0xffa6b8,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.24,
       blending: THREE.AdditiveBlending,
     });
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(crystalGeometry, 18), edgeMaterial);
@@ -245,16 +246,16 @@ export default function GemstoneStage() {
 
     const innerGeometry = createCrystalGeometry(0.68, 0.72, 0.58);
     const innerMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0x691007,
-      emissive: 0xff2b08,
-      emissiveIntensity: 0.8,
-      metalness: 0.14,
-      roughness: 0.17,
-      clearcoat: 0.55,
+      color: 0x9b0827,
+      emissive: 0xc4052c,
+      emissiveIntensity: 0.55,
+      metalness: 0.08,
+      roughness: 0.14,
+      clearcoat: 0.7,
       clearcoatRoughness: 0.1,
       flatShading: true,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.36,
       depthWrite: false,
     });
     const innerCrystal = new THREE.Mesh(innerGeometry, innerMaterial);
@@ -272,7 +273,7 @@ export default function GemstoneStage() {
       fragmentShader: coreFragmentShader,
     });
     const innerCore = new THREE.Mesh(createCrystalGeometry(0.86, 0.88, 0.78), coreMaterial);
-    innerCore.renderOrder = 4;
+    innerCore.renderOrder = 1;
     monolith.add(innerCore);
 
     const haloUniforms = { uTime: { value: 0 }, uEnergy: { value: 0 } };
@@ -501,9 +502,9 @@ export default function GemstoneStage() {
       frontLight.intensity = 4.2 + intensity * 2.2;
       rimLight.intensity = 3.6 + intensity * 2.2;
       underLight.intensity = 3 + intensity * 3;
-      shellMaterial.emissiveIntensity = 0.85 + intensity * 0.85;
+      shellMaterial.emissiveIntensity = 0.45 + intensity * 0.55;
       edgeMaterial.opacity = 0.12 + intensity * 0.25;
-      innerMaterial.emissiveIntensity = 0.8 + intensity;
+      innerMaterial.emissiveIntensity = 0.55 + intensity * 0.65;
       plinthRingMaterial.opacity = 0.74 + intensity * 0.26;
       renderer.render(scene, camera);
     }
